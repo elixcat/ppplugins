@@ -24,15 +24,13 @@
         .title-container {
             display: flex;
             flex-direction: column;
-            height: 220px; /* Жорстко фіксуємо висоту */
-            min-height: 220px; 
+            height: 230px; 
+            min-height: 230px; 
             margin-bottom: 15px;
-            overflow: hidden; /* Запобігає вилазінню контенту */
         }
 
         .full-start-new__title {
-            height: 120px; /* Фіксуємо висоту під логотип */
-            min-height: 120px; 
+            flex: 0 0 120px; 
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -40,14 +38,13 @@
         }
         
         .full-start-new__title img.logo-image {
-            max-height: 110px; /* Трохи зменшили, щоб влізло в 120 */
+            max-height: 110px; 
             max-width: 100%;
             object-fit: contain;
             display: block;
             position: absolute; 
         }
 
-        /* Стиль для плашки, якщо логотип темний */
         .logo-badge-wrapper {
             position: absolute;
             top: 50%;
@@ -62,13 +59,13 @@
         }
 
         .original_title {
+            flex: 1; /* Займає весь залишок місця (230 - 120 = 110px) */
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-end;
             line-height: 1.25; 
             margin-top: 5px;
-            flex-grow: 1; /* Займає решту місця */
         }
         
         .original_title > div {
@@ -81,6 +78,11 @@
              margin-bottom: 2px; 
         }
 
+        /* Стиль для порожнього рядка, щоб він точно мав висоту */
+        .empty-title-row {
+            visibility: hidden;
+        }
+
         .full-start-new__title.logo-pending {
             opacity: 0 !important;
             transition: none !important;
@@ -90,6 +92,25 @@
         }
     `;
     document.head.appendChild(style);
+
+    var CACHE_TTL = 7 * 24 * 60 * 60 * 1000; 
+    var CACHE_KEY = 'logo_cache_v1'; 
+    var logoCache = Lampa.Storage.get(CACHE_KEY) || {};
+
+    function cleanupCache() {
+        var now = Date.now();
+        var changed = false;
+        for (var key in logoCache) {
+            if (logoCache[key].timestamp && now - logoCache[key].timestamp > CACHE_TTL) {
+                delete logoCache[key];
+                changed = true;
+            }
+        }
+        if (changed) {
+            Lampa.Storage.set(CACHE_KEY, logoCache);
+        }
+    }
+    cleanupCache(); 
 
     function getScaleValues() {
         var vals = {};
@@ -169,13 +190,10 @@
 
             hideTitleText(title[0]);
 
-            // === СТВОРЮЄМО КОНТЕЙНЕР (Якщо його ще немає) ===
             if (!render.find('.title-container').length) {
                 title.wrap('<div class="title-container"></div>');
             }
             var container = render.find('.title-container');
-            
-            // Очищаємо старі назви, якщо вони є (щоб уникнути дублікатів)
             container.find('.original_title').remove();
 
             var lang = Lampa.Storage.get("language");
@@ -183,73 +201,98 @@
             var infoScale = parseFloat(Lampa.Storage.get("logo_info_scale", "1"));
             var timeScale = parseFloat(Lampa.Storage.get("logo_time_scale", "1"));
 
-            // === 1. Логіка Логотипу ===
-            var url = "http://apitmdb.cubnotrip.top/3/" + type + "/" + movie.id + "/images?api_key=" + Lampa.TMDB.key() + "&include_image_language=" + lang + ",en,null";
+            // === 1. Логіка Логотипу З КЕШЕМ ===
+            var cacheKey = type + '_' + movie.id;
+            var now = Date.now();
+            var cachedData = logoCache[cacheKey];
 
-            $.get(url, function (response) {
-                var logo_path = (response.logos && response.logos.length > 0)
-                    ? (response.logos.find(l => l.iso_639_1 == lang) || response.logos.find(l => l.iso_639_1 == 'en') || response.logos[0]).file_path
-                    : null;
-
+            function processLogoPath(logo_path) {
                 if (!logo_path) {
                     if (title[0].dataset.originalTitle) {
                         title[0].textContent = title[0].dataset.originalTitle;
                     }
                     title[0].classList.remove('logo-pending');
                     title[0].classList.add('logo-ready');
-                } else {
-                    var logo_url = Lampa.TMDB.image("/t/p/" + (size === "original" ? "original" : size) + logo_path.replace(".svg", ".png"));
+                    return;
+                }
 
-                    function renderLogo(needBadge) {
-                        var imgHtml = '<img class="logo-image" src="' + logo_url + '"/>';
-                        var finalHtml;
+                var logo_url = Lampa.TMDB.image("/t/p/" + (size === "original" ? "original" : size) + logo_path.replace(".svg", ".png"));
 
-                        if (needBadge) {
-                            finalHtml = '<div class="logo-badge-wrapper">' + imgHtml + '</div>';
-                        } else {
-                            finalHtml = imgHtml;
-                        }
-
-                        title.html(finalHtml);
-                        title[0].classList.remove('logo-pending');
-                        title[0].classList.add('logo-ready');
+                function renderLogo(needBadge) {
+                    var imgHtml = '<img class="logo-image" src="' + logo_url + '"/>';
+                    var finalHtml;
+                    if (needBadge) {
+                        finalHtml = '<div class="logo-badge-wrapper">' + imgHtml + '</div>';
+                    } else {
+                        finalHtml = imgHtml;
                     }
+                    title.html(finalHtml);
+                    title[0].classList.remove('logo-pending');
+                    title[0].classList.add('logo-ready');
+                }
 
-                    var testImg = new Image();
-                    testImg.crossOrigin = "anonymous";
-                    testImg.onload = function () {
-                        try {
-                            var canvas = document.createElement('canvas');
-                            var ctx = canvas.getContext('2d');
-                            var w = canvas.width = Math.min(testImg.width, 200);
-                            var h = canvas.height = Math.min(testImg.height, 100);
-                            ctx.drawImage(testImg, 0, 0, w, h);
-                            var data = ctx.getImageData(0, 0, w, h).data;
-                            var totalBrightness = 0, totalSaturation = 0, visiblePixels = 0;
-                            for (var i = 0; i < data.length; i += 4) {
-                                var alpha = data[i + 3];
-                                if (alpha < 50) continue;
-                                var r = data[i], g = data[i + 1], b = data[i + 2];
-                                var brightness = 0.299 * r + 0.587 * g + 0.114 * b;
-                                var max = Math.max(r, g, b), min = Math.min(r, g, b);
-                                var saturation = max === 0 ? 0 : (max - min) / max;
-                                totalBrightness += brightness;
-                                totalSaturation += saturation;
-                                visiblePixels++;
-                            }
-                            if (visiblePixels === 0) { renderLogo(true); return; }
+                if (cachedData && cachedData.needBadge !== undefined) {
+                     renderLogo(cachedData.needBadge);
+                     return;
+                }
+
+                var testImg = new Image();
+                testImg.crossOrigin = "anonymous";
+                testImg.onload = function () {
+                    try {
+                        var canvas = document.createElement('canvas');
+                        var ctx = canvas.getContext('2d');
+                        var w = canvas.width = Math.min(testImg.width, 200);
+                        var h = canvas.height = Math.min(testImg.height, 100);
+                        ctx.drawImage(testImg, 0, 0, w, h);
+                        var data = ctx.getImageData(0, 0, w, h).data;
+                        var totalBrightness = 0, totalSaturation = 0, visiblePixels = 0;
+                        for (var i = 0; i < data.length; i += 4) {
+                            var alpha = data[i + 3];
+                            if (alpha < 50) continue;
+                            var r = data[i], g = data[i + 1], b = data[i + 2];
+                            var brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+                            var max = Math.max(r, g, b), min = Math.min(r, g, b);
+                            var saturation = max === 0 ? 0 : (max - min) / max;
+                            totalBrightness += brightness;
+                            totalSaturation += saturation;
+                            visiblePixels++;
+                        }
+                        
+                        var needBadge = false;
+                        if (visiblePixels > 0) {
                             var avgBrightness = totalBrightness / visiblePixels;
                             var avgSaturation = totalSaturation / visiblePixels;
-                            var needBadge = (avgBrightness < 120) && (avgSaturation < 0.35);
-                            renderLogo(needBadge);
-                        } catch (e) { renderLogo(false); }
-                    };
-                    testImg.onerror = function () { renderLogo(false); };
-                    testImg.src = logo_url;
-                }
-            });
+                            needBadge = (avgBrightness < 120) && (avgSaturation < 0.35);
+                        } else {
+                            needBadge = true;
+                        }
 
-            // === 2. Логіка Альтернативних Назв ===
+                        logoCache[cacheKey] = { path: logo_path, needBadge: needBadge, timestamp: now };
+                        Lampa.Storage.set(CACHE_KEY, logoCache);
+
+                        renderLogo(needBadge);
+                    } catch (e) { 
+                        renderLogo(false); 
+                    }
+                };
+                testImg.onerror = function () { renderLogo(false); };
+                testImg.src = logo_url;
+            }
+
+            if (cachedData && (now - cachedData.timestamp < CACHE_TTL)) {
+                processLogoPath(cachedData.path);
+            } else {
+                var url = "http://apitmdb.cubnotrip.top/3/" + type + "/" + movie.id + "/images?api_key=" + Lampa.TMDB.key() + "&include_image_language=" + lang + ",en,null";
+                $.get(url, function (response) {
+                    var logo_path = (response.logos && response.logos.length > 0)
+                        ? (response.logos.find(l => l.iso_639_1 == lang) || response.logos.find(l => l.iso_639_1 == 'en') || response.logos[0]).file_path
+                        : null;
+                    processLogoPath(logo_path);
+                });
+            }
+
+            // === 2. Логіка Альтернативних Назв (З ФІКСОВАНОЮ КІЛЬКІСТЮ РЯДКІВ) ===
             var orig = movie.original_title || movie.original_name;
             var altTitles = movie.alternative_titles || {};
             var alt = altTitles.titles || altTitles.results || [];
@@ -276,13 +319,35 @@
                 };
 
                 var originCountry = (movie.origin_country || [])[0] || '';
-                var lines = ['<div>' + orig + countryFlag(originCountry) + '</div>'];
                 
-                if (uk) lines.push('<div>' + uk + countryFlag('UA') + '</div>');
-                if (ru) lines.push('<div>' + ru + countryFlag('RU') + '</div>');
-                if (en && en !== orig) lines.push('<div>' + en + countryFlag('US') + '</div>');
+                // Формуємо масив рядків
+                var lines = [];
+                
+                // 1. Оригінальна назва (є завжди)
+                lines.push('<div>' + orig + countryFlag(originCountry) + '</div>');
+                
+                // 2. Українська (або порожній рядок)
+                if (uk) {
+                    lines.push('<div>' + uk + countryFlag('UA') + '</div>');
+                } else {
+                    lines.push('<div class="empty-title-row">&nbsp;</div>');
+                }
+                
+                // 3. Російська (або порожній рядок)
+                if (ru) {
+                    lines.push('<div>' + ru + countryFlag('RU') + '</div>');
+                } else {
+                    lines.push('<div class="empty-title-row">&nbsp;</div>');
+                }
+                
+                // 4. Англійська (або порожній рядок)
+                if (en && en !== orig) {
+                    lines.push('<div>' + en + countryFlag('US') + '</div>');
+                } else {
+                    lines.push('<div class="empty-title-row">&nbsp;</div>');
+                }
 
-                // Вставляємо в кінець контейнера
+                // Завжди буде рівно 4 рядки (або з текстом, або порожні)
                 container.append(
                     '<div class="original_title"><div>'
                     + lines.join('') + '</div></div>'
