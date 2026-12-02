@@ -19,19 +19,19 @@
             margin-bottom: 5px;
         }
 
-        /* --- НОВІ СТИЛІ --- */
+        /* --- СТИЛІ ДЛЯ РЕЗЕРВУВАННЯ МІСЦЯ --- */
         
         /* Спільний контейнер для логотипу та назв */
         .title-container {
             display: flex;
             flex-direction: column;
-            min-height: 160px; /* Фіксуємо загальну висоту під лого + назви */
+            min-height: 200px; /* Збільшено загальну висоту під лого + назви */
             margin-bottom: 15px;
         }
 
         /* Блок для логотипу */
         .full-start-new__title {
-            min-height: 100px; /* Трохи зменшили висоту під лого */
+            min-height: 100px; 
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -52,17 +52,18 @@
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-end;
-            line-height: 1.2; /* Зробили компактніше */
+            line-height: 1.3; /* Трохи збільшили міжрядковий інтервал */
+            margin-top: 5px;
         }
         
         .original_title > div {
             text-align: right;
             width: 100%;
-            font-size: 1em; /* Зменшили шрифт для компактності */
+            font-size: 1.15em; /* Збільшили шрифт */
         }
         
         .original_title > div > div {
-             margin-bottom: 2px; /* Мінімальний відступ між рядками */
+             margin-bottom: 3px; /* Додали трохи відступу між рядками */
         }
 
         .full-start-new__title.logo-pending {
@@ -156,7 +157,6 @@
             hideTitleText(title[0]);
 
             // === СТВОРЮЄМО КОНТЕЙНЕР ===
-            // Якщо контейнера ще немає, створюємо його і переносимо туди title
             if (!render.find('.title-container').length) {
                 title.wrap('<div class="title-container"></div>');
             }
@@ -261,7 +261,6 @@
                 if (en && en !== orig) lines.push('<div>' + en + countryFlag('US') + '</div>');
 
                 container.find('.original_title').remove();
-                // Вставляємо в кінець контейнера (після логотипу)
                 container.append(
                     '<div class="original_title"><div>'
                     + lines.join('') + '</div></div>'
