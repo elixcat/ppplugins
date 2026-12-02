@@ -18,14 +18,15 @@
             width: 100%;
             margin-bottom: 5px;
         }
-        
-        /* --- НОВІ СТИЛІ ДЛЯ ЗАПОБІГАННЯ СТРИБКІВ --- */
+
+        /* --- Стилі для запобігання стрибків --- */
         .full-start-new__title {
-            /* Резервуємо місце під логотип. 120px - це орієнтовна максимальна висота лого */
+            /* Резервуємо місце під логотип */
             min-height: 120px; 
             display: flex;
             align-items: center;
             justify-content: flex-start;
+            position: relative;
         }
         
         .full-start-new__title img.logo-image {
@@ -33,11 +34,17 @@
             max-width: 100%;
             object-fit: contain;
             display: block;
-            /* Забороняємо картинці змінювати розміри контейнера */
             position: absolute; 
         }
-        
-        /* Ховаємо оригінальний текст назви, поки не підставиться логотип */
+
+        /* Контейнер для альтернативних назв */
+        .original_title {
+            min-height: 90px; /* Резервуємо місце під 3 рядки назв */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
         .full-start-new__title.logo-pending {
             opacity: 0 !important;
             transition: none !important;
@@ -69,11 +76,6 @@
     });
     Lampa.SettingsApi.addParam({
         component: "interface",
-        param: { name: "logo_hide_year", type: "trigger", default: true },
-        field: { name: "Приховувати рік та країну над логотипом", description: "Переносить рік випуску та країну під логотип" }
-    });
-    Lampa.SettingsApi.addParam({
-        component: "interface",
         param: { name: "logo_info_scale", type: "select", values: getScaleValues(), default: "1" },
         field: { name: "Масштаб інформації", description: "Масштаб для тексту." }
     });
@@ -90,7 +92,6 @@
     function hideTitleText(el) {
         if (!el || el.classList.contains('logo-pending') || el.classList.contains('logo-ready')) return;
         el.classList.add('logo-pending');
-        // Додатково чистимо текст, щоб точно не промайнув
         if (el.textContent && el.textContent.trim().length > 0) {
             el.dataset.originalTitle = el.textContent;
             el.textContent = '';
@@ -139,6 +140,7 @@
             var infoScale = parseFloat(Lampa.Storage.get("logo_info_scale", "1"));
             var timeScale = parseFloat(Lampa.Storage.get("logo_time_scale", "1"));
 
+            // === 1. Логіка Логотипу ===
             var url = "http://apitmdb.cubnotrip.top/3/" + type + "/" + movie.id + "/images?api_key=" + Lampa.TMDB.key() + "&include_image_language=" + lang + ",en,null";
 
             $.get(url, function (response) {
@@ -152,98 +154,130 @@
                     }
                     title[0].classList.remove('logo-pending');
                     title[0].classList.add('logo-ready');
-                    return;
-                }
+                } else {
+                    var logo_url = Lampa.TMDB.image("/t/p/" + (size === "original" ? "original" : size) + logo_path.replace(".svg", ".png"));
 
-                var logo_url = Lampa.TMDB.image("/t/p/" + (size === "original" ? "original" : size) + logo_path.replace(".svg", ".png"));
-
-                function renderLogo(needBadge) {
-                    // Використовуємо клас logo-image та position absolute, щоб не ламати верстку
-                    var img = needBadge
-                        ? '<div style="display:inline-block; background-color:rgba(128,128,128,0.6); padding:8px 16px; border-radius:8px; position: relative;"><img class="logo-image" src="' + logo_url + '"/></div>'
-                        : '<img class="logo-image" src="' + logo_url + '"/>';
-
-                    title.html(img);
-                    title[0].classList.remove('logo-pending');
-                    title[0].classList.add('logo-ready');
-                }
-
-                // Аналіз яскравості та насиченості
-                var testImg = new Image();
-                testImg.crossOrigin = "anonymous";
-
-                testImg.onload = function () {
-                    try {
-                        var canvas = document.createElement('canvas');
-                        var ctx = canvas.getContext('2d');
-                        var w = canvas.width = Math.min(testImg.width, 200);
-                        var h = canvas.height = Math.min(testImg.height, 100);
-                        ctx.drawImage(testImg, 0, 0, w, h);
-
-                        var data = ctx.getImageData(0, 0, w, h).data;
-                        var totalBrightness = 0;
-                        var totalSaturation = 0;
-                        var visiblePixels = 0;
-
-                        for (var i = 0; i < data.length; i += 4) {
-                            var alpha = data[i + 3];
-                            if (alpha < 50) continue;
-
-                            var r = data[i], g = data[i + 1], b = data[i + 2];
-                            var brightness = 0.299 * r + 0.587 * g + 0.114 * b;
-                            var max = Math.max(r, g, b);
-                            var min = Math.min(r, g, b);
-                            var saturation = max === 0 ? 0 : (max - min) / max;
-
-                            totalBrightness += brightness;
-                            totalSaturation += saturation;
-                            visiblePixels++;
-                        }
-
-                        if (visiblePixels === 0) {
-                            renderLogo(true);
-                            return;
-                        }
-
-                        var avgBrightness = totalBrightness / visiblePixels;
-                        var avgSaturation = totalSaturation / visiblePixels;
-                        var needBadge = (avgBrightness < 120) && (avgSaturation < 0.35);
-
-                        renderLogo(needBadge);
-                    } catch (e) {
-                        renderLogo(false);
+                    function renderLogo(needBadge) {
+                        var img = needBadge
+                            ? '<div style="display:inline-block; background-color:rgba(128,128,128,0.6); padding:8px 16px; border-radius:8px; position: relative;"><img class="logo-image" src="' + logo_url + '"/></div>'
+                            : '<img class="logo-image" src="' + logo_url + '"/>';
+                        title.html(img);
+                        title[0].classList.remove('logo-pending');
+                        title[0].classList.add('logo-ready');
                     }
-                };
 
-                testImg.onerror = function () {
-                    renderLogo(false);
-                };
-
-                testImg.src = logo_url;
-
-                render.find(".full-start-new__tagline").remove();
-
-                if (Lampa.Storage.get("logo_hide_year", true)) {
-                    var head_html = (head.html() || "");
-                    var details_html = details.html() || "";
-
-                    var time_match = details_html.match(/(\d{1,2}:\d{2})/);
-                    var time_html = time_match
-                        ? '<span class="time-badge" style="font-size:' + (timeScale * 100) + '%;">' + time_match[0] + '</span>'
-                        : '';
-
-                    var clean_details = details_html
-                        .replace(/(\d{1,2}:\d{2})\s?●\s?/, '')
-                        .replace(/(\d{1,2}:\d{2})/, '')
-                        .replace(/●/g, '   ●   ');
-
-                    details.html(
-                        '<div class="info-row" style="font-size:' + (infoScale * 100) + '%;">' + time_html + clean_details + '</div>' +
-                        '<div class="info-row" style="font-size:' + (infoScale * 100) + '%;">' + head_html + '</div>'
-                    );
-                    head.remove();
+                    var testImg = new Image();
+                    testImg.crossOrigin = "anonymous";
+                    testImg.onload = function () {
+                        try {
+                            var canvas = document.createElement('canvas');
+                            var ctx = canvas.getContext('2d');
+                            var w = canvas.width = Math.min(testImg.width, 200);
+                            var h = canvas.height = Math.min(testImg.height, 100);
+                            ctx.drawImage(testImg, 0, 0, w, h);
+                            var data = ctx.getImageData(0, 0, w, h).data;
+                            var totalBrightness = 0, totalSaturation = 0, visiblePixels = 0;
+                            for (var i = 0; i < data.length; i += 4) {
+                                var alpha = data[i + 3];
+                                if (alpha < 50) continue;
+                                var r = data[i], g = data[i + 1], b = data[i + 2];
+                                var brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+                                var max = Math.max(r, g, b), min = Math.min(r, g, b);
+                                var saturation = max === 0 ? 0 : (max - min) / max;
+                                totalBrightness += brightness;
+                                totalSaturation += saturation;
+                                visiblePixels++;
+                            }
+                            if (visiblePixels === 0) { renderLogo(true); return; }
+                            var avgBrightness = totalBrightness / visiblePixels;
+                            var avgSaturation = totalSaturation / visiblePixels;
+                            var needBadge = (avgBrightness < 120) && (avgSaturation < 0.35);
+                            renderLogo(needBadge);
+                        } catch (e) { renderLogo(false); }
+                    };
+                    testImg.onerror = function () { renderLogo(false); };
+                    testImg.src = logo_url;
                 }
             });
+
+            // === 2. Логіка Альтернативних Назв ===
+            var orig = movie.original_title || movie.original_name;
+            var altTitles = movie.alternative_titles || {};
+            var alt = altTitles.titles || altTitles.results || [];
+            
+            var ru = '', en = '', uk = '';
+            
+            function findLang(list, codes) {
+                var t = list.find(function (t) { return codes.indexOf(t.iso_3166_1) !== -1 || codes.indexOf(t.iso_639_1) !== -1; });
+                return t && t.data && (t.data.title || t.data.name) || '';
+            }
+
+            function renderAltTitles(tr) {
+                en = en || findLang(tr, ['US', 'en']);
+                uk = uk || findLang(tr, ['UA', 'uk']);
+                ru = ru || findLang(tr, ['RU', 'ru']);
+
+                // fallback из alternative_titles  
+                en = en || (alt.find(function (t) { return t.iso_3166_1 === 'US'; }) || {}).title || '';
+                uk = uk || (alt.find(function (t) { return t.iso_3166_1 === 'UA'; }) || {}).title || '';
+                ru = ru || (alt.find(function (t) { return t.iso_3166_1 === 'RU'; }) || {}).title || '';
+
+                var countryFlag = function (code) {
+                    if (!code) return '';
+                    return ' <img src="https://flagcdn.com/' + code.toLowerCase() + '.svg" style="width:1.15em;height:auto;vertical-align:inherit;" alt="' + code.toUpperCase() + '">';
+                };
+
+                var originCountry = (movie.origin_country || [])[0] || '';
+                var lines = ['<div style="font-size:1.25em;">' + orig + countryFlag(originCountry) + '</div>'];
+                
+                // Додаємо лише ті назви, які є
+                if (uk) lines.push('<div style="font-size:1.25em;">' + uk + countryFlag('UA') + '</div>');
+                if (ru) lines.push('<div style="font-size:1.25em;">' + ru + countryFlag('RU') + '</div>');
+                // Якщо є англійська, але вона не збігається з оригіналом, додаємо
+                if (en && en !== orig) lines.push('<div style="font-size:1.25em;">' + en + countryFlag('US') + '</div>');
+
+                $('.original_title', render).remove();
+                title.after(
+                    '<div class="original_title" style="margin-bottom:7px;text-align:right;"><div>'
+                    + lines.join('') + '</div></div>'
+                );
+            }
+
+            // Отримуємо дані про переклади
+            var tmdbCacheKey = type + '_' + movie.id;
+            window.__tmdbTranslationsCache = window.__tmdbTranslationsCache || {};
+            
+            if (window.__tmdbTranslationsCache[tmdbCacheKey]) {
+                renderAltTitles(window.__tmdbTranslationsCache[tmdbCacheKey]);
+            } else {
+                Lampa.Api.sources.tmdb.get(
+                    type + '/' + movie.id + '?append_to_response=translations',
+                    {},
+                    function (data) {
+                        var tr = (data.translations && data.translations.translations) || [];
+                        window.__tmdbTranslationsCache[tmdbCacheKey] = tr;
+                        renderAltTitles(tr);
+                    },
+                    function (e) {
+                        renderAltTitles([]);
+                    }
+                );
+            }
+
+            // === 3. Переміщення року та країни ===
+            render.find(".full-start-new__tagline").remove();
+            if (Lampa.Storage.get("logo_hide_year", true)) {
+                var head_html = (head.html() || "");
+                var details_html = details.html() || "";
+                var time_match = details_html.match(/(\d{1,2}:\d{2})/);
+                var time_html = time_match ? '<span class="time-badge" style="font-size:' + (timeScale * 100) + '%;">' + time_match[0] + '</span>' : '';
+                var clean_details = details_html.replace(/(\d{1,2}:\d{2})\s?●\s?/, '').replace(/(\d{1,2}:\d{2})/, '').replace(/●/g, '   ●   ');
+                details.html(
+                    '<div class="info-row" style="font-size:' + (infoScale * 100) + '%;">' + time_html + clean_details + '</div>' +
+                    '<div class="info-row" style="font-size:' + (infoScale * 100) + '%;">' + head_html + '</div>'
+                );
+                head.remove();
+            }
         }
     });
 })();
