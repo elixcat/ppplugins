@@ -21,16 +21,17 @@
 
         /* --- Стилі для запобігання стрибків --- */
         .full-start-new__title {
-            /* Резервуємо місце під логотип */
-            min-height: 120px; 
+            /* Резервуємо місце під логотип. Збільшено до 150px */
+            min-height: 150px; 
             display: flex;
             align-items: center;
             justify-content: flex-start;
             position: relative;
+            margin-bottom: 10px; /* Відступ між логотипом і назвами */
         }
         
         .full-start-new__title img.logo-image {
-            max-height: 120px;
+            max-height: 150px;
             max-width: 100%;
             object-fit: contain;
             display: block;
@@ -39,10 +40,18 @@
 
         /* Контейнер для альтернативних назв */
         .original_title {
-            min-height: 90px; /* Резервуємо місце під 3 рядки назв */
+            min-height: 100px; /* Резервуємо місце під 4 рядки назв (з запасом) */
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
+            align-items: flex-end; /* Вирівнювання по правому краю */
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .original_title > div {
+            text-align: right;
+            width: 100%;
         }
 
         .full-start-new__title.logo-pending {
@@ -237,8 +246,9 @@
                 if (en && en !== orig) lines.push('<div style="font-size:1.25em;">' + en + countryFlag('US') + '</div>');
 
                 $('.original_title', render).remove();
+                // Вставляємо блок ПІСЛЯ заголовка (логотипу)
                 title.after(
-                    '<div class="original_title" style="margin-bottom:7px;text-align:right;"><div>'
+                    '<div class="original_title"><div>'
                     + lines.join('') + '</div></div>'
                 );
             }
