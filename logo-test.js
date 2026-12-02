@@ -21,15 +21,13 @@
 
         /* --- СТИЛІ ДЛЯ РЕЗЕРВУВАННЯ МІСЦЯ --- */
         
-        /* Спільний контейнер для логотипу та назв */
         .title-container {
             display: flex;
             flex-direction: column;
-            min-height: 200px; /* Збільшено загальну висоту під лого + назви */
+            min-height: 200px; 
             margin-bottom: 15px;
         }
 
-        /* Блок для логотипу */
         .full-start-new__title {
             min-height: 100px; 
             display: flex;
@@ -46,24 +44,37 @@
             position: absolute; 
         }
 
-        /* Блок для альтернативних назв */
+        /* Стиль для плашки, якщо логотип темний */
+        .logo-badge-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            background-color: rgba(128,128,128,0.6);
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         .original_title {
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-end;
-            line-height: 1.3; /* Трохи збільшили міжрядковий інтервал */
+            line-height: 1.3; 
             margin-top: 5px;
         }
         
         .original_title > div {
             text-align: right;
             width: 100%;
-            font-size: 1.15em; /* Збільшили шрифт */
+            font-size: 1.15em; 
         }
         
         .original_title > div > div {
-             margin-bottom: 3px; /* Додали трохи відступу між рядками */
+             margin-bottom: 3px; 
         }
 
         .full-start-new__title.logo-pending {
@@ -109,7 +120,6 @@
     if (window.logoplugin) return;
     window.logoplugin = true;
 
-    // ===== MutationObserver: ловимо появу title якомога раніше =====
     function hideTitleText(el) {
         if (!el || el.classList.contains('logo-pending') || el.classList.contains('logo-ready')) return;
         el.classList.add('logo-pending');
@@ -142,7 +152,6 @@
         subtree: true
     });
 
-    // ===== Основна логіка плагіна =====
     Lampa.Listener.follow('full', function (a) {
         if (a.type == 'complite' && "1" != Lampa.Storage.get("logo_glav")) {
             var movie = a.data.movie;
@@ -156,7 +165,6 @@
 
             hideTitleText(title[0]);
 
-            // === СТВОРЮЄМО КОНТЕЙНЕР ===
             if (!render.find('.title-container').length) {
                 title.wrap('<div class="title-container"></div>');
             }
@@ -184,11 +192,19 @@
                 } else {
                     var logo_url = Lampa.TMDB.image("/t/p/" + (size === "original" ? "original" : size) + logo_path.replace(".svg", ".png"));
 
+                    // Виправлена функція рендеру логотипу
                     function renderLogo(needBadge) {
-                        var img = needBadge
-                            ? '<div style="display:inline-block; background-color:rgba(128,128,128,0.6); padding:8px 16px; border-radius:8px; position: relative;"><img class="logo-image" src="' + logo_url + '"/></div>'
-                            : '<img class="logo-image" src="' + logo_url + '"/>';
-                        title.html(img);
+                        var imgHtml = '<img class="logo-image" src="' + logo_url + '"/>';
+                        var finalHtml;
+
+                        if (needBadge) {
+                            // Якщо потрібна плашка, обгортаємо в спеціальний контейнер
+                            finalHtml = '<div class="logo-badge-wrapper">' + imgHtml + '</div>';
+                        } else {
+                            finalHtml = imgHtml;
+                        }
+
+                        title.html(finalHtml);
                         title[0].classList.remove('logo-pending');
                         title[0].classList.add('logo-ready');
                     }
@@ -267,7 +283,6 @@
                 );
             }
 
-            // Отримуємо дані про переклади
             var tmdbCacheKey = type + '_' + movie.id;
             window.__tmdbTranslationsCache = window.__tmdbTranslationsCache || {};
             
