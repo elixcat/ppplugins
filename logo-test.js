@@ -18,6 +18,25 @@
             width: 100%;
             margin-bottom: 5px;
         }
+        
+        /* --- НОВІ СТИЛІ ДЛЯ ЗАПОБІГАННЯ СТРИБКІВ --- */
+        .full-start-new__title {
+            /* Резервуємо місце під логотип. 120px - це орієнтовна максимальна висота лого */
+            min-height: 120px; 
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        
+        .full-start-new__title img.logo-image {
+            max-height: 120px;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+            /* Забороняємо картинці змінювати розміри контейнера */
+            position: absolute; 
+        }
+        
         /* Ховаємо оригінальний текст назви, поки не підставиться логотип */
         .full-start-new__title.logo-pending {
             opacity: 0 !important;
@@ -85,11 +104,9 @@
                 var node = nodes[j];
                 if (node.nodeType !== 1) continue;
 
-                // Сам елемент title
                 if (node.classList && node.classList.contains('full-start-new__title')) {
                     hideTitleText(node);
                 }
-                // Або title всередині доданого блоку
                 var titles = node.querySelectorAll ? node.querySelectorAll('.full-start-new__title') : [];
                 for (var t = 0; t < titles.length; t++) {
                     hideTitleText(titles[t]);
@@ -115,7 +132,6 @@
 
             if (!movie.id || !title.length) return;
 
-            // Миттєво ховаємо назву (навіть якщо observer ще не встиг)
             hideTitleText(title[0]);
 
             var lang = Lampa.Storage.get("language");
@@ -131,7 +147,6 @@
                     : null;
 
                 if (!logo_path) {
-                    // Логотипу немає — повертаємо оригінальну назву
                     if (title[0].dataset.originalTitle) {
                         title[0].textContent = title[0].dataset.originalTitle;
                     }
@@ -143,9 +158,10 @@
                 var logo_url = Lampa.TMDB.image("/t/p/" + (size === "original" ? "original" : size) + logo_path.replace(".svg", ".png"));
 
                 function renderLogo(needBadge) {
+                    // Використовуємо клас logo-image та position absolute, щоб не ламати верстку
                     var img = needBadge
-                        ? '<div style="display:inline-block; background-color:rgba(128,128,128,0.6); padding:8px 16px; border-radius:8px; margin-top:5px;"><img style="max-height:125px; display:block;" src="' + logo_url + '"/></div>'
-                        : '<img style="margin-top:5px; max-height:125px;" src="' + logo_url + '"/>';
+                        ? '<div style="display:inline-block; background-color:rgba(128,128,128,0.6); padding:8px 16px; border-radius:8px; position: relative;"><img class="logo-image" src="' + logo_url + '"/></div>'
+                        : '<img class="logo-image" src="' + logo_url + '"/>';
 
                     title.html(img);
                     title[0].classList.remove('logo-pending');
