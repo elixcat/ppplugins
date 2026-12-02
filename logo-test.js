@@ -24,12 +24,15 @@
         .title-container {
             display: flex;
             flex-direction: column;
-            min-height: 200px; 
+            height: 220px; /* Жорстко фіксуємо висоту */
+            min-height: 220px; 
             margin-bottom: 15px;
+            overflow: hidden; /* Запобігає вилазінню контенту */
         }
 
         .full-start-new__title {
-            min-height: 100px; 
+            height: 120px; /* Фіксуємо висоту під логотип */
+            min-height: 120px; 
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -37,7 +40,7 @@
         }
         
         .full-start-new__title img.logo-image {
-            max-height: 100px;
+            max-height: 110px; /* Трохи зменшили, щоб влізло в 120 */
             max-width: 100%;
             object-fit: contain;
             display: block;
@@ -63,8 +66,9 @@
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-end;
-            line-height: 1.3; 
+            line-height: 1.25; 
             margin-top: 5px;
+            flex-grow: 1; /* Займає решту місця */
         }
         
         .original_title > div {
@@ -74,7 +78,7 @@
         }
         
         .original_title > div > div {
-             margin-bottom: 3px; 
+             margin-bottom: 2px; 
         }
 
         .full-start-new__title.logo-pending {
@@ -165,10 +169,14 @@
 
             hideTitleText(title[0]);
 
+            // === СТВОРЮЄМО КОНТЕЙНЕР (Якщо його ще немає) ===
             if (!render.find('.title-container').length) {
                 title.wrap('<div class="title-container"></div>');
             }
             var container = render.find('.title-container');
+            
+            // Очищаємо старі назви, якщо вони є (щоб уникнути дублікатів)
+            container.find('.original_title').remove();
 
             var lang = Lampa.Storage.get("language");
             var size = Lampa.Storage.get("logo_size", "w500");
@@ -192,13 +200,11 @@
                 } else {
                     var logo_url = Lampa.TMDB.image("/t/p/" + (size === "original" ? "original" : size) + logo_path.replace(".svg", ".png"));
 
-                    // Виправлена функція рендеру логотипу
                     function renderLogo(needBadge) {
                         var imgHtml = '<img class="logo-image" src="' + logo_url + '"/>';
                         var finalHtml;
 
                         if (needBadge) {
-                            // Якщо потрібна плашка, обгортаємо в спеціальний контейнер
                             finalHtml = '<div class="logo-badge-wrapper">' + imgHtml + '</div>';
                         } else {
                             finalHtml = imgHtml;
@@ -276,7 +282,7 @@
                 if (ru) lines.push('<div>' + ru + countryFlag('RU') + '</div>');
                 if (en && en !== orig) lines.push('<div>' + en + countryFlag('US') + '</div>');
 
-                container.find('.original_title').remove();
+                // Вставляємо в кінець контейнера
                 container.append(
                     '<div class="original_title"><div>'
                     + lines.join('') + '</div></div>'
