@@ -19,39 +19,50 @@
             margin-bottom: 5px;
         }
 
-        /* --- Стилі для запобігання стрибків --- */
+        /* --- НОВІ СТИЛІ --- */
+        
+        /* Спільний контейнер для логотипу та назв */
+        .title-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 160px; /* Фіксуємо загальну висоту під лого + назви */
+            margin-bottom: 15px;
+        }
+
+        /* Блок для логотипу */
         .full-start-new__title {
-            /* Резервуємо місце під логотип. Збільшено до 150px */
-            min-height: 150px; 
+            min-height: 100px; /* Трохи зменшили висоту під лого */
             display: flex;
             align-items: center;
             justify-content: flex-start;
             position: relative;
-            margin-bottom: 10px; /* Відступ між логотипом і назвами */
         }
         
         .full-start-new__title img.logo-image {
-            max-height: 150px;
+            max-height: 100px;
             max-width: 100%;
             object-fit: contain;
             display: block;
             position: absolute; 
         }
 
-        /* Контейнер для альтернативних назв */
+        /* Блок для альтернативних назв */
         .original_title {
-            min-height: 100px; /* Резервуємо місце під 4 рядки назв (з запасом) */
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            align-items: flex-end; /* Вирівнювання по правому краю */
-            margin-bottom: 15px;
-            line-height: 1.4;
+            align-items: flex-end;
+            line-height: 1.2; /* Зробили компактніше */
         }
         
         .original_title > div {
             text-align: right;
             width: 100%;
+            font-size: 1em; /* Зменшили шрифт для компактності */
+        }
+        
+        .original_title > div > div {
+             margin-bottom: 2px; /* Мінімальний відступ між рядками */
         }
 
         .full-start-new__title.logo-pending {
@@ -144,6 +155,13 @@
 
             hideTitleText(title[0]);
 
+            // === СТВОРЮЄМО КОНТЕЙНЕР ===
+            // Якщо контейнера ще немає, створюємо його і переносимо туди title
+            if (!render.find('.title-container').length) {
+                title.wrap('<div class="title-container"></div>');
+            }
+            var container = render.find('.title-container');
+
             var lang = Lampa.Storage.get("language");
             var size = Lampa.Storage.get("logo_size", "w500");
             var infoScale = parseFloat(Lampa.Storage.get("logo_info_scale", "1"));
@@ -226,7 +244,6 @@
                 uk = uk || findLang(tr, ['UA', 'uk']);
                 ru = ru || findLang(tr, ['RU', 'ru']);
 
-                // fallback из alternative_titles  
                 en = en || (alt.find(function (t) { return t.iso_3166_1 === 'US'; }) || {}).title || '';
                 uk = uk || (alt.find(function (t) { return t.iso_3166_1 === 'UA'; }) || {}).title || '';
                 ru = ru || (alt.find(function (t) { return t.iso_3166_1 === 'RU'; }) || {}).title || '';
@@ -237,17 +254,15 @@
                 };
 
                 var originCountry = (movie.origin_country || [])[0] || '';
-                var lines = ['<div style="font-size:1.25em;">' + orig + countryFlag(originCountry) + '</div>'];
+                var lines = ['<div>' + orig + countryFlag(originCountry) + '</div>'];
                 
-                // Додаємо лише ті назви, які є
-                if (uk) lines.push('<div style="font-size:1.25em;">' + uk + countryFlag('UA') + '</div>');
-                if (ru) lines.push('<div style="font-size:1.25em;">' + ru + countryFlag('RU') + '</div>');
-                // Якщо є англійська, але вона не збігається з оригіналом, додаємо
-                if (en && en !== orig) lines.push('<div style="font-size:1.25em;">' + en + countryFlag('US') + '</div>');
+                if (uk) lines.push('<div>' + uk + countryFlag('UA') + '</div>');
+                if (ru) lines.push('<div>' + ru + countryFlag('RU') + '</div>');
+                if (en && en !== orig) lines.push('<div>' + en + countryFlag('US') + '</div>');
 
-                $('.original_title', render).remove();
-                // Вставляємо блок ПІСЛЯ заголовка (логотипу)
-                title.after(
+                container.find('.original_title').remove();
+                // Вставляємо в кінець контейнера (після логотипу)
+                container.append(
                     '<div class="original_title"><div>'
                     + lines.join('') + '</div></div>'
                 );
