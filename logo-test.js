@@ -151,13 +151,19 @@
 
     // Кнопка очищення кешу (одразу очищає)
     Lampa.SettingsApi.addParam({
-        component: "interface",
-        param: { type: "button" },
-        field: { name: "Очистити кеш логотипів", description: "Видалити всі збережені логотипи" },
-        onChange: function() {
-            Lampa.Storage.set(CACHE_KEY, {});
-            Lampa.Noty.show('Кеш логотипів очищено');
-        }
+    component: "interface",
+    param: { type: "button" },
+    field: { name: "Очистити кеш логотипів", description: "Видалити всі збережені логотипи" },
+    onChange: function() {
+        // 1. Очищаємо сховище Lampa
+        Lampa.Storage.set(CACHE_KEY, {});
+        
+        // 2. ОЧИЩАЄМО КЕШ В ПАМ'ЯТІ (щоб працювало без перезапуску)
+        logoCache = {}; 
+        
+        // 3. Показуємо сповіщення
+        Lampa.Noty.show('Кеш логотипів очищено');
+    }
     });
 
     Lampa.SettingsApi.addParam({
