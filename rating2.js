@@ -466,12 +466,11 @@
     return af;
   }
   function A(ad) {
-  if (!ad || !ad.length) {
-    return;
+    if (!ad || !ad.length) {
+      return;
+    }
+    ad.find(".rate--mc, .rate--rt, .rate--popcorn, .rate--trakt, .rate--letterboxd, .rate--avg,.rate--awards, .rate--emmy, .rate--oscars").remove();
   }
-  // ДОДАНО .rate--lampa до списку видалення
-  ad.find(".rate--mc, .rate--rt, .rate--popcorn, .rate--trakt, .rate--letterboxd, .rate--avg,.rate--awards, .rate--emmy, .rate--oscars, .rate--lampa").remove();
-}
   function B(ad) {
     if (!ad || !ad[0x0]) {
       return;
@@ -2121,4 +2120,29 @@
     }
   });
   aa();
+// ==========================================
+// ФІКС: Примусове перемальовування при вході в картку
+// ==========================================
+Lampa.Listener.follow('full', function (e) {
+    if (e.type === 'complite') {
+        // Імітуємо зміну налаштування, щоб змусити плагін перемалювати все
+        setTimeout(function() {
+            try {
+                // Викликаємо функцію a3, яка застосовує всі стилі
+                if (typeof a3 === 'function') {
+                    a3();
+                }
+            } catch (err) {
+                console.error('Rating2 Fix: Error', err);
+            }
+        }, 100);
+        setTimeout(function() {
+            try {
+                if (typeof a3 === 'function') {
+                    a3();
+                }
+            } catch (err) {}
+        }, 300);
+    }
+});
 })();
