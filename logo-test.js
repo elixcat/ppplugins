@@ -24,13 +24,13 @@
         .title-container {
             display: flex;
             flex-direction: column;
-            height: 230px; 
+            height: 230px; /* Фіксуємо загальну висоту */
             min-height: 230px; 
             margin-bottom: 15px;
         }
 
         .full-start-new__title {
-            flex: 0 0 120px; 
+            height: 120px; /* Фіксуємо висоту логотипу */
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -59,13 +59,13 @@
         }
 
         .original_title {
-            flex: 1; /* Займає весь залишок місця (230 - 120 = 110px) */
+            height: 110px; /* Фіксуємо висоту під назви */
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-end;
             line-height: 1.25; 
-            margin-top: 5px;
+            margin-top: 0; 
         }
         
         .original_title > div {
@@ -76,9 +76,12 @@
         
         .original_title > div > div {
              margin-bottom: 2px; 
+             /* Кожен рядок має фіксовану висоту, щоб не було стрибків */
+             height: 1.25em; 
+             overflow: hidden;
         }
 
-        /* Стиль для порожнього рядка, щоб він точно мав висоту */
+        /* Стиль для порожнього рядка */
         .empty-title-row {
             visibility: hidden;
         }
@@ -93,24 +96,25 @@
     `;
     document.head.appendChild(style);
 
-    var CACHE_TTL = 7 * 24 * 60 * 60 * 1000; 
+    // ==========================================
+    // НАЛАШТУВАННЯ КЕШУ
+    // ==========================================
     var CACHE_KEY = 'logo_cache_v1'; 
     var logoCache = Lampa.Storage.get(CACHE_KEY) || {};
 
-    function cleanupCache() {
-        var now = Date.now();
-        var changed = false;
-        for (var key in logoCache) {
-            if (logoCache[key].timestamp && now - logoCache[key].timestamp > CACHE_TTL) {
-                delete logoCache[key];
-                changed = true;
-            }
-        }
-        if (changed) {
-            Lampa.Storage.set(CACHE_KEY, logoCache);
-        }
+    // Функція очищення кешу
+    function clearLogoCache() {
+        Lampa.Storage.set(CACHE_KEY, {});
+        Lampa.Noty.show('Кеш логотипів очищено');
     }
-    cleanupCache(); 
+
+    function getCacheDaysValues() {
+        var vals = {};
+        for (var i = 1; i <= 10; i++) {
+            vals[i] = i + " днів";
+        }
+        return vals;
+    }
 
     function getScaleValues() {
         var vals = {};
@@ -121,16 +125,29 @@
         return vals;
     }
 
+    // ==========================================
+    // НАЛАШТУВАННЯ
+    // ==========================================
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { name: "logo_glav", type: "select", values: { 1: "Приховати", 0: "Відображати" }, default: "0" },
         field: { name: "Логотипи замість назв", description: "Відображає логотипи фільмів замість тексту" }
     });
+    
+    // Замість вибору розміру логотипу — налаштування кешу
     Lampa.SettingsApi.addParam({
         component: "interface",
-        param: { name: "logo_size", type: "select", values: { w300: "w300", w500: "w500", w780: "w780", original: "Оригінал" }, default: "w500" },
-        field: { name: "Розмір логотипу", description: "Розмір зображення" }
+        param: { name: "logo_cache_days", type: "select", values: getCacheDaysValues(), default: "7" },
+        field: { name: "Зберігати логотипи (днів)", description: "Скільки днів зберігати логотипи в кеші" }
     });
+    
+    Lampa.SettingsApi.addParam({
+        component: "interface",
+        param: { type: "button" },
+        field: { name: "Очистити кеш логотипів", description: "Видалити всі збережені логотипи" },
+        onChange: clearLogoCache
+    });
+
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { name: "logo_info_scale", type: "select", values: getScaleValues(), default: "1" },
@@ -197,14 +214,18 @@
             container.find('.original_title').remove();
 
             var lang = Lampa.Storage.get("language");
-            var size = Lampa.Storage.get("logo_size", "w500");
             var infoScale = parseFloat(Lampa.Storage.get("logo_info_scale", "1"));
             var timeScale = parseFloat(Lampa.Storage.get("logo_time_scale", "1"));
+            var cacheDays = parseInt(Lampa.Storage.get("logo_cache_days", "7")) || 7;
+            var CACHE_TTL = cacheDays * 24 * 60 * 60 * 1000;
 
             // === 1. Логіка Логотипу З КЕШЕМ ===
             var cacheKey = type + '_' + movie.id;
             var now = Date.now();
             var cachedData = logoCache[cacheKey];
+            
+            // Розмір логотипу тепер завжди w780 (або original)
+            var size = "w780"; 
 
             function processLogoPath(logo_path) {
                 if (!logo_path) {
@@ -320,34 +341,18 @@
 
                 var originCountry = (movie.origin_country || [])[0] || '';
                 
-                // Формуємо масив рядків
                 var lines = [];
                 
-                // 1. Оригінальна назва (є завжди)
-                lines.push('<div>' + orig + countryFlag(originCountry) + '</div>');
-                
-                // 2. Українська (або порожній рядок)
-                if (uk) {
-                    lines.push('<div>' + uk + countryFlag('UA') + '</div>');
-                } else {
-                    lines.push('<div class="empty-title-row">&nbsp;</div>');
-                }
-                
-                // 3. Російська (або порожній рядок)
-                if (ru) {
-                    lines.push('<div>' + ru + countryFlag('RU') + '</div>');
-                } else {
-                    lines.push('<div class="empty-title-row">&nbsp;</div>');
-                }
-                
-                // 4. Англійська (або порожній рядок)
-                if (en && en !== orig) {
-                    lines.push('<div>' + en + countryFlag('US') + '</div>');
-                } else {
+                if (orig) lines.push('<div>' + orig + countryFlag(originCountry) + '</div>');
+                if (uk) lines.push('<div>' + uk + countryFlag('UA') + '</div>');
+                if (ru) lines.push('<div>' + ru + countryFlag('RU') + '</div>');
+                if (en && en !== orig) lines.push('<div>' + en + countryFlag('US') + '</div>');
+
+                // Додаємо порожні рядки до 4-х, щоб висота була незмінною
+                while (lines.length < 4) {
                     lines.push('<div class="empty-title-row">&nbsp;</div>');
                 }
 
-                // Завжди буде рівно 4 рядки (або з текстом, або порожні)
                 container.append(
                     '<div class="original_title"><div>'
                     + lines.join('') + '</div></div>'
