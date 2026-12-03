@@ -3,7 +3,7 @@
 
   var Defined = {
     use_api: 'lampac',
-    localhost: 'https://l.pashai.ru/sisi',
+    localhost: 'https://cinema.n8n-leoto.ru/sisi',
     framework: ''
   };
 
@@ -55,7 +55,7 @@
   }
 }
 
-var hostkey = 'https://l.pashai.ru'.replace('http://', '').replace('https://', '');
+var hostkey = 'https://cinema.n8n-leoto.ru'.replace('http://', '').replace('https://', '');
 
 if (!window.rch_nws || !window.rch_nws[hostkey]) {
   if (!window.rch_nws) window.rch_nws = {};
@@ -80,7 +80,7 @@ window.rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
     if (Lampa.Platform.is('android') || Lampa.Platform.is('tizen')) check(true);
     else {
       var net = new Lampa.Reguest();
-      net.silent('https://l.pashai.ru'.indexOf(location.host) >= 0 ? 'https://github.com/' : host + '/cors/check', function() {
+      net.silent('https://cinema.n8n-leoto.ru'.indexOf(location.host) >= 0 ? 'https://github.com/' : host + '/cors/check', function() {
         check(true);
       }, function() {
         check(false);
@@ -92,7 +92,7 @@ window.rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
 };
 
 window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection) {
-  window.rch_nws[hostkey].typeInvoke('https://l.pashai.ru', function() {
+  window.rch_nws[hostkey].typeInvoke('https://cinema.n8n-leoto.ru', function() {
 
     client.invoke("RchRegistry", {
       host: location.host,
@@ -119,7 +119,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 	  
 	  function sendResult(uri, html) {
 	    $.ajax({
-	      url: 'https://l.pashai.ru/rch/' + uri + '?id=' + rchId,
+	      url: 'https://cinema.n8n-leoto.ru/rch/' + uri + '?id=' + rchId,
 	      type: 'POST',
 	      data: html,
 	      async: true,
@@ -201,7 +201,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
   });
 };
 
-  window.rch_nws[hostkey].typeInvoke('https://l.pashai.ru', function() {});
+  window.rch_nws[hostkey].typeInvoke('https://cinema.n8n-leoto.ru', function() {});
 
   function rchInvoke(json, call) {
     if (!window.nwsClient) 
@@ -234,7 +234,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
   function rchRun(json, call) {
     if (typeof NativeWsClient == 'undefined') {
-      Lampa.Utils.putScript(["https://l.pashai.ru/js/nws-client-es5.js?v21042026"], function() {}, false, function() {
+      Lampa.Utils.putScript(["https://cinema.n8n-leoto.ru/js/nws-client-es5.js?v21042026"], function() {}, false, function() {
         rchInvoke(json, call);
       }, true);
     } else {
@@ -1486,7 +1486,7 @@ this.view = function(params, success, error, waiting_rch) {
       u = u.replace(/^[\?&]+/, '');
       u = u.replace(/[\?&]+$/, '');
 
-      if (u.replace(/[\?&]+$/, '').indexOf('https://l.pashai.ru'.replace(/https:/, '').replace(/http:/, '')) === -1)
+      if (u.replace(/[\?&]+$/, '').indexOf('https://cinema.n8n-leoto.ru'.replace(/https:/, '').replace(/http:/, '')) === -1)
         return u;
 
       var unic_id = Lampa.Storage.get('sisi_unic_id', LOM_ID) || LOM_ID;
@@ -1733,7 +1733,7 @@ this.view = function(params, success, error, waiting_rch) {
     search: function search(params, oncomplite) {
       network.timeout(REQUEST_TIMEOUT);
       network.silent(
-        'https://l.pashai.ru/rch/check/connected',
+        'https://cinema.n8n-leoto.ru/rch/check/connected',
         function (json) {
           if (json.rch) {
             rchRun(json, function () {
