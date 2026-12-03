@@ -118,7 +118,7 @@
         
         /* Відступ для блоку з реакціями (смайлики) */
         .full-start-new__reactions {
-            padding-left: 11px !important;
+            padding-left: 9px !important;
         }
         
         /* Переконуємося, що контейнер з кнопками балансерів не отримує відступ */
