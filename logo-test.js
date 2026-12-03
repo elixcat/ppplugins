@@ -24,7 +24,7 @@
         .title-container {
             display: flex;
             flex-direction: column;
-            height: 240px; /* Збільшили загальну висоту */
+            height: 240px; 
             min-height: 240px; 
             margin-bottom: 15px;
         }
@@ -42,9 +42,11 @@
             max-width: 100%;
             object-fit: contain;
             display: block;
-            position: absolute; 
+            position: relative; /* Змінено з absolute */
+            z-index: 2;
         }
 
+        /* Оновлений стиль для плашки */
         .logo-badge-wrapper {
             position: absolute;
             top: 50%;
@@ -56,10 +58,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            max-height: 110px; 
+            max-width: 100%;
+            z-index: 1;
         }
 
         .original_title {
-            height: 120px; /* Збільшили висоту під назви */
+            height: 120px; 
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
@@ -69,11 +74,11 @@
         .original_title > div {
             text-align: right;
             width: 100%;
-            font-size: 1.2em; /* Трохи збільшили шрифт */
+            font-size: 1.2em; 
         }
         
         .original_title > div > div {
-             height: 1.4em; /* Збільшили висоту рядка */
+             height: 1.4em; 
              line-height: 1.4em; 
              margin-bottom: 1px; 
         }
