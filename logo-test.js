@@ -24,13 +24,13 @@
         .title-container {
             display: flex;
             flex-direction: column;
-            height: 230px; /* Фіксуємо загальну висоту */
+            height: 230px; 
             min-height: 230px; 
             margin-bottom: 15px;
         }
 
         .full-start-new__title {
-            height: 120px; /* Фіксуємо висоту логотипу */
+            height: 120px; 
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -59,13 +59,11 @@
         }
 
         .original_title {
-            height: 110px; /* Фіксуємо висоту під назви */
+            height: 110px; 
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-end;
-            line-height: 1.25; 
-            margin-top: 0; 
         }
         
         .original_title > div {
@@ -75,13 +73,11 @@
         }
         
         .original_title > div > div {
-             margin-bottom: 2px; 
-             /* Кожен рядок має фіксовану висоту, щоб не було стрибків */
-             height: 1.25em; 
-             overflow: hidden;
+             height: 1.35em; 
+             line-height: 1.35em; 
+             margin-bottom: 1px; 
         }
 
-        /* Стиль для порожнього рядка */
         .empty-title-row {
             visibility: hidden;
         }
@@ -102,7 +98,6 @@
     var CACHE_KEY = 'logo_cache_v1'; 
     var logoCache = Lampa.Storage.get(CACHE_KEY) || {};
 
-    // Функція очищення кешу
     function clearLogoCache() {
         Lampa.Storage.set(CACHE_KEY, {});
         Lampa.Noty.show('Кеш логотипів очищено');
@@ -134,7 +129,6 @@
         field: { name: "Логотипи замість назв", description: "Відображає логотипи фільмів замість тексту" }
     });
     
-    // Замість вибору розміру логотипу — налаштування кешу
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { name: "logo_cache_days", type: "select", values: getCacheDaysValues(), default: "7" },
@@ -224,7 +218,6 @@
             var now = Date.now();
             var cachedData = logoCache[cacheKey];
             
-            // Розмір логотипу тепер завжди w780 (або original)
             var size = "w780"; 
 
             function processLogoPath(logo_path) {
