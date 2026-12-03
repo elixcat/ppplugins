@@ -38,11 +38,11 @@
         }
         
         .full-start-new__title img.logo-image {
-            max-height: 110px; 
+            max-height: 100px; /* Трохи зменшили саму картинку */
             max-width: 100%;
             object-fit: contain;
             display: block;
-            position: relative; /* Змінено з absolute */
+            position: relative; 
             z-index: 2;
         }
 
@@ -53,14 +53,20 @@
             left: 0;
             transform: translateY(-50%);
             background-color: rgba(128,128,128,0.6);
-            padding: 8px 16px;
+            padding: 10px 16px; /* Збільшили відступи зверху/знизу */
             border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            max-height: 110px; 
+            /* Задаємо висоту плашки, щоб вона була більшою за логотип */
+            height: 110px; 
             max-width: 100%;
             z-index: 1;
+        }
+        
+        /* Переконуємось, що логотип всередині плашки не розтягує її */
+        .logo-badge-wrapper .logo-image {
+            max-height: 100%; 
         }
 
         .original_title {
@@ -103,15 +109,46 @@
     var CACHE_KEY = 'logo_cache_v1'; 
     var logoCache = Lampa.Storage.get(CACHE_KEY) || {};
 
+    // Правильне відмінювання слова "день"
+    function getDaysWord(num) {
+        var n = Math.abs(num) % 100;
+        var n1 = n % 10;
+        if (n > 10 && n < 20) return 'днів';
+        if (n1 > 1 && n1 < 5) return 'дні';
+        if (n1 === 1) return 'день';
+        return 'днів';
+    }
+
     function clearLogoCache() {
-        Lampa.Storage.set(CACHE_KEY, {});
-        Lampa.Noty.show('Кеш логотипів очищено');
+        Lampa.Modal.open({
+            title: 'Очищення кешу',
+            html: '<div style="padding: 1em; text-align: center;">Ви впевнені, що хочете видалити всі збережені логотипи?</div>',
+            size: 'small',
+            buttons: [
+                {
+                    name: 'Скасувати',
+                    onEnter: function() {
+                        Lampa.Modal.close();
+                        Lampa.Controller.toggle('settings');
+                    }
+                },
+                {
+                    name: 'Очистити',
+                    onEnter: function() {
+                        Lampa.Storage.set(CACHE_KEY, {});
+                        Lampa.Modal.close();
+                        Lampa.Noty.show('Кеш логотипів очищено');
+                        Lampa.Controller.toggle('settings');
+                    }
+                }
+            ]
+        });
     }
 
     function getCacheDaysValues() {
         var vals = {};
         for (var i = 1; i <= 10; i++) {
-            vals[i] = i + " днів";
+            vals[i] = i + " " + getDaysWord(i);
         }
         return vals;
     }
@@ -137,7 +174,7 @@
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { name: "logo_cache_days", type: "select", values: getCacheDaysValues(), default: "7" },
-        field: { name: "Зберігати логотипи (днів)", description: "Скільки днів зберігати логотипи в кеші" }
+        field: { name: "Зберігати логотипи", description: "Скільки днів зберігати логотипи в кеші" }
     });
     
     Lampa.SettingsApi.addParam({
