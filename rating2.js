@@ -2125,24 +2125,23 @@
 // ==========================================
 Lampa.Listener.follow('full', function (e) {
     if (e.type === 'complite') {
-        // Імітуємо зміну налаштування, щоб змусити плагін перемалювати все
         setTimeout(function() {
             try {
-                // Викликаємо функцію a3, яка застосовує всі стилі
-                if (typeof a3 === 'function') {
-                    a3();
+                var active = Lampa.Activity.active();
+                if (active && active.activity && active.activity.render) {
+                    var render = active.activity.render();
+                    var ratingsData = render.data('lmp_ratings_data');
+                    if (ratingsData) {
+                        // Викликаємо функцію S, яка перемальовує все
+                        if (typeof S === 'function') {
+                            S(ratingsData, render);
+                        }
+                    }
                 }
             } catch (err) {
                 console.error('Rating2 Fix: Error', err);
             }
-        }, 100);
-        setTimeout(function() {
-            try {
-                if (typeof a3 === 'function') {
-                    a3();
-                }
-            } catch (err) {}
-        }, 300);
+        }, 200);
     }
 });
 })();
