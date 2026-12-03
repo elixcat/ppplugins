@@ -38,7 +38,7 @@
         }
         
         .full-start-new__title img.logo-image {
-            max-height: 100px; /* Трохи зменшили саму картинку */
+            max-height: 100px; 
             max-width: 100%;
             object-fit: contain;
             display: block;
@@ -46,25 +46,23 @@
             z-index: 2;
         }
 
-        /* Оновлений стиль для плашки */
+        /* Оновлений стиль для плашки. ЗМІНІТЬ 0.6 на бажане значення прозорості */
         .logo-badge-wrapper {
             position: absolute;
             top: 50%;
             left: 0;
             transform: translateY(-50%);
-            background-color: rgba(128,128,128,0.6);
-            padding: 10px 16px; /* Збільшили відступи зверху/знизу */
+            background-color: rgba(128, 128, 128, 0.4); /* <--- ОСЬ ТУТ ПРОЗОРІСТЬ */
+            padding: 10px 16px; 
             border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            /* Задаємо висоту плашки, щоб вона була більшою за логотип */
             height: 110px; 
             max-width: 100%;
             z-index: 1;
         }
         
-        /* Переконуємось, що логотип всередині плашки не розтягує її */
         .logo-badge-wrapper .logo-image {
             max-height: 100%; 
         }
@@ -109,7 +107,6 @@
     var CACHE_KEY = 'logo_cache_v1'; 
     var logoCache = Lampa.Storage.get(CACHE_KEY) || {};
 
-    // Правильне відмінювання слова "день"
     function getDaysWord(num) {
         var n = Math.abs(num) % 100;
         var n1 = n % 10;
@@ -117,32 +114,6 @@
         if (n1 > 1 && n1 < 5) return 'дні';
         if (n1 === 1) return 'день';
         return 'днів';
-    }
-
-    function clearLogoCache() {
-        Lampa.Modal.open({
-            title: 'Очищення кешу',
-            html: '<div style="padding: 1em; text-align: center;">Ви впевнені, що хочете видалити всі збережені логотипи?</div>',
-            size: 'small',
-            buttons: [
-                {
-                    name: 'Скасувати',
-                    onEnter: function() {
-                        Lampa.Modal.close();
-                        Lampa.Controller.toggle('settings');
-                    }
-                },
-                {
-                    name: 'Очистити',
-                    onEnter: function() {
-                        Lampa.Storage.set(CACHE_KEY, {});
-                        Lampa.Modal.close();
-                        Lampa.Noty.show('Кеш логотипів очищено');
-                        Lampa.Controller.toggle('settings');
-                    }
-                }
-            ]
-        });
     }
 
     function getCacheDaysValues() {
@@ -163,8 +134,10 @@
     }
 
     // ==========================================
-    // НАЛАШТУВАННЯ
+    // ІНТЕРФЕЙС НАЛАШТУВАНЬ
     // ==========================================
+    
+    // Додаємо основний пункт "Логотипи замість назв"
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { name: "logo_glav", type: "select", values: { 1: "Приховати", 0: "Відображати" }, default: "0" },
@@ -176,12 +149,44 @@
         param: { name: "logo_cache_days", type: "select", values: getCacheDaysValues(), default: "7" },
         field: { name: "Зберігати логотипи", description: "Скільки днів зберігати логотипи в кеші" }
     });
-    
+
+    // Додаємо кнопку, яка відкриває нове меню
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { type: "button" },
         field: { name: "Очистити кеш логотипів", description: "Видалити всі збережені логотипи" },
-        onChange: clearLogoCache
+        onChange: function() {
+            Lampa.Settings.create('logo_cache_confirm');
+        }
+    });
+
+    // Створюємо компонент для підтвердження
+    Lampa.Template.add('settings_logo_cache_confirm', `<div></div>`);
+    
+    Lampa.SettingsApi.addParam({
+        component: 'logo_cache_confirm',
+        param: { type: 'title' },
+        field: { name: 'Ви впевнені?' } 
+    });
+    
+    Lampa.SettingsApi.addParam({
+        component: 'logo_cache_confirm',
+        param: { name: 'logo_clear_confirm', type: 'select', values: { 1: 'Так, видалити', 0: 'Скасувати' }, default: '0' },
+        field: { name: 'Очистити кеш логотипів', description: 'Це видалить усі збережені логотипи' },
+        onChange: function(e) {
+            if (e.value == 1) {
+                Lampa.Storage.set(CACHE_KEY, {});
+                Lampa.Noty.show('Кеш логотипів очищено');
+                
+                // Скидаємо перемикач назад, щоб можна було натиснути ще раз
+                Lampa.Storage.set('logo_clear_confirm', 0);
+                
+                // Повертаємось назад в налаштування інтерфейсу
+                Lampa.Settings.create('interface');
+            } else {
+                Lampa.Settings.create('interface');
+            }
+        }
     });
 
     Lampa.SettingsApi.addParam({
@@ -197,6 +202,10 @@
 
     if (window.logoplugin) return;
     window.logoplugin = true;
+
+    // ==========================================
+    // ЛОГІКА ПЛАГІНА
+    // ==========================================
 
     function hideTitleText(el) {
         if (!el || el.classList.contains('logo-pending') || el.classList.contains('logo-ready')) return;
@@ -348,7 +357,7 @@
                 });
             }
 
-            // === 2. Логіка Альтернативних Назв (З ФІКСОВАНОЮ КІЛЬКІСТЮ РЯДКІВ) ===
+            // === 2. Логіка Альтернативних Назв ===
             var orig = movie.original_title || movie.original_name;
             var altTitles = movie.alternative_titles || {};
             var alt = altTitles.titles || altTitles.results || [];
@@ -383,7 +392,6 @@
                 if (ru) lines.push('<div>' + ru + countryFlag('RU') + '</div>');
                 if (en && en !== orig) lines.push('<div>' + en + countryFlag('US') + '</div>');
 
-                // Додаємо порожні рядки до 4-х, щоб висота була незмінною
                 while (lines.length < 4) {
                     lines.push('<div class="empty-title-row">&nbsp;</div>');
                 }
