@@ -107,7 +107,7 @@
         
         /* Відступ для рядка з рейтингами */
         .full-start-new__rate-line {
-            padding-left: 15px !important;
+            padding-left: 20px !important;
         }
 
         /* Відступ для блоку з текстом (рік, країна, жанр) */
