@@ -2121,27 +2121,51 @@
   });
   aa();
 // ==========================================
-// ФІКС: Примусове перемальовування при вході в картку
+// ФІКС: Перемальовування при вході в картку (через MutationObserver)
 // ==========================================
 Lampa.Listener.follow('full', function (e) {
     if (e.type === 'complite') {
-        setTimeout(function() {
-            try {
-                var active = Lampa.Activity.active();
-                if (active && active.activity && active.activity.render) {
-                    var render = active.activity.render();
-                    var ratingsData = render.data('lmp_ratings_data');
-                    if (ratingsData) {
-                        // Викликаємо функцію S, яка перемальовує все
-                        if (typeof S === 'function') {
-                            S(ratingsData, render);
+        // Знаходимо контейнер, де з'являються рейтинги
+        var active = Lampa.Activity.active();
+        if (active && active.activity && active.activity.render) {
+            var render = active.activity.render();
+            
+            // Створюємо спостерігач
+            var observer = new MutationObserver(function (mutations) {
+                var shouldUpdate = false;
+                for (var i = 0; i < mutations.length; i++) {
+                    var m = mutations[i];
+                    // Перевіряємо, чи додався елемент .rate--lampa
+                    for (var j = 0; j < m.addedNodes.length; j++) {
+                        var node = m.addedNodes[j];
+                        if (node.nodeType === 1 && (node.matches('.rate--lampa') || node.querySelector('.rate--lampa'))) {
+                            shouldUpdate = true;
+                            break;
                         }
                     }
+                    if (shouldUpdate) break;
                 }
-            } catch (err) {
-                console.error('Rating2 Fix: Error', err);
-            }
-        }, 200);
+                
+                if (shouldUpdate) {
+                    // Якщо знайшли новий .rate--lampa, викликаємо a3()
+                    if (typeof a3 === 'function') {
+                        a3();
+                    }
+                }
+            });
+
+            // Починаємо стежити за змінами в контейнері рейтингів
+            // (використовуємо render[0], щоб отримати DOM-елемент)
+            observer.observe(render[0], {
+                childList: true,
+                subtree: true
+            });
+
+            // Зупиняємо спостерігач через 3 секунди, щоб не навантажувати систему
+            setTimeout(function () {
+                observer.disconnect();
+            }, 3000);
+        }
     }
 });
 })();
