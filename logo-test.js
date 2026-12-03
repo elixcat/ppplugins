@@ -27,6 +27,8 @@
             height: 240px; 
             min-height: 240px; 
             margin-bottom: 15px;
+            /* ДОДАНО ВІДСТУП ЗЛІВА ДЛЯ ЛОГОТИПУ ТА НАЗВ */
+            padding-left: 20px; 
         }
 
         .full-start-new__title {
@@ -52,7 +54,7 @@
             top: 50%;
             left: 0;
             transform: translateY(-50%);
-            background-color: rgba(128, 128, 128, 0.3); /* <--- ПРОЗОРІСТЬ 0.3 */
+            background-color: rgba(128, 128, 128, 0.3); 
             padding: 10px 16px; 
             border-radius: 8px;
             display: flex;
@@ -97,6 +99,22 @@
         }
         .full-start-new__title.logo-ready {
             opacity: 1 !important;
+        }
+
+        /* ==========================================
+           НОВИЙ БЛОК: ВІДСТУП ДЛЯ РЕЙТИНГІВ, ЖАНРІВ ТА РЕАКЦІЙ
+           ========================================== */
+        
+        /* Застосовуємо відступ до контейнера, який містить рейтинги, жанри та реакції */
+        /* Зазвичай це .full-start-new__body, але може відрізнятися */
+        .full-start-new__body,
+        .full-start-new__right {
+            padding-left: 20px !important;
+        }
+
+        /* Додатково переконуємося, що рядок з рейтингами має відступ */
+        .full-start-new__rate-line {
+            padding-left: 20px !important;
         }
     `;
     document.head.appendChild(style);
@@ -149,21 +167,16 @@
         field: { name: "Зберігати логотипи", description: "Скільки днів зберігати логотипи в кеші" }
     });
 
-    // Кнопка очищення кешу (одразу очищає)
+    // Кнопка очищення кешу
     Lampa.SettingsApi.addParam({
-    component: "interface",
-    param: { type: "button" },
-    field: { name: "Очистити кеш логотипів", description: "Видалити всі збережені логотипи" },
-    onChange: function() {
-        // 1. Очищаємо сховище Lampa
-        Lampa.Storage.set(CACHE_KEY, {});
-        
-        // 2. ОЧИЩАЄМО КЕШ В ПАМ'ЯТІ (щоб працювало без перезапуску)
-        logoCache = {}; 
-        
-        // 3. Показуємо сповіщення
-        Lampa.Noty.show('Кеш логотипів очищено');
-    }
+        component: "interface",
+        param: { type: "button" },
+        field: { name: "Очистити кеш логотипів", description: "Видалити всі збережені логотипи" },
+        onChange: function() {
+            Lampa.Storage.set(CACHE_KEY, {});
+            logoCache = {}; 
+            Lampa.Noty.show('Кеш логотипів очищено');
+        }
     });
 
     Lampa.SettingsApi.addParam({
