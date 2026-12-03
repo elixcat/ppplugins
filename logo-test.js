@@ -27,8 +27,8 @@
             height: 240px; 
             min-height: 240px; 
             margin-bottom: 15px;
-            /* ДОДАНО ВІДСТУП ЗЛІВА ДЛЯ ЛОГОТИПУ ТА НАЗВ */
-            padding-left: 20px; 
+            /* ВІДСТУП ДЛЯ ЛОГОТИПУ ТА НАЗВ */
+            padding-left: 15px; 
         }
 
         .full-start-new__title {
@@ -102,19 +102,23 @@
         }
 
         /* ==========================================
-           НОВИЙ БЛОК: ВІДСТУП ДЛЯ РЕЙТИНГІВ, ЖАНРІВ ТА РЕАКЦІЙ
+           ТОЧКОВІ ВІДСТУПИ ДЛЯ РЕЙТИНГІВ ТА ТЕКСТУ
            ========================================== */
         
-        /* Застосовуємо відступ до контейнера, який містить рейтинги, жанри та реакції */
-        /* Зазвичай це .full-start-new__body, але може відрізнятися */
-        .full-start-new__body,
-        .full-start-new__right {
-            padding-left: 20px !important;
+        /* Відступ для рядка з рейтингами */
+        .full-start-new__rate-line {
+            padding-left: 15px !important;
         }
 
-        /* Додатково переконуємося, що рядок з рейтингами має відступ */
-        .full-start-new__rate-line {
-            padding-left: 20px !important;
+        /* Відступ для блоку з текстом (рік, країна, жанр) */
+        .full-start-new__details,
+        .full-start-new__head {
+            padding-left: 15px !important;
+        }
+        
+        /* Переконуємося, що контейнер з кнопками балансерів не отримує відступ */
+        .full-start-new__buttons {
+            padding-left: 0 !important;
         }
     `;
     document.head.appendChild(style);
