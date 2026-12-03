@@ -24,8 +24,8 @@
         .title-container {
             display: flex;
             flex-direction: column;
-            height: 230px; 
-            min-height: 230px; 
+            height: 240px; /* Збільшили загальну висоту */
+            min-height: 240px; 
             margin-bottom: 15px;
         }
 
@@ -59,7 +59,7 @@
         }
 
         .original_title {
-            height: 110px; 
+            height: 120px; /* Збільшили висоту під назви */
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
@@ -69,12 +69,12 @@
         .original_title > div {
             text-align: right;
             width: 100%;
-            font-size: 1.15em; 
+            font-size: 1.2em; /* Трохи збільшили шрифт */
         }
         
         .original_title > div > div {
-             height: 1.35em; 
-             line-height: 1.35em; 
+             height: 1.4em; /* Збільшили висоту рядка */
+             line-height: 1.4em; 
              margin-bottom: 1px; 
         }
 
