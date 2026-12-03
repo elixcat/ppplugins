@@ -2,83 +2,16 @@
 (function () {
     'use strict';
 
-    // 1. Додаємо CSS, який вимикає анімацію для будь-яких кнопок всередині контейнера
     var style = document.createElement('style');
     style.innerHTML = `
-        /* Знаходимо контейнер, куди плагін вставляє кнопки */
-        .full-start-new__buttons,
-        .full-start__buttons {
-            /* Робимо контейнер видимим відразу */
-            opacity: 1 !important;
-            visibility: visible !important;
-        }
-        
-        /* Знаходимо всі кнопки всередині і вимикаємо анімацію */
         .full-start-new__buttons .button,
         .full-start__buttons .button,
         .full-start-new__buttons .selector,
         .full-start__buttons .selector {
             opacity: 1 !important;
-            visibility: visible !important;
             animation: none !important;
             transition: none !important;
-            transform: none !important;
         }
     `;
     document.head.appendChild(style);
-
-    // 2. Функція, яка примусово показує кнопки (якщо вони вже є в DOM)
-    function forceVisible() {
-        var selectors = '.full-start-new__buttons .button, .full-start__buttons .button, .full-start-new__buttons .selector, .full-start__buttons .selector';
-        document.querySelectorAll(selectors).forEach(function (el) {
-            el.style.setProperty('opacity', '1', 'important');
-            el.style.setProperty('visibility', 'visible', 'important');
-            el.style.setProperty('animation', 'none', 'important');
-            el.style.setProperty('transition', 'none', 'important');
-            el.style.setProperty('transform', 'none', 'important');
-        });
-    }
-
-    // 3. Створюємо спостерігач за появою кнопок
-    var observer = new MutationObserver(function (mutations) {
-        var shouldUpdate = false;
-        mutations.forEach(function (mutation) {
-            if (mutation.addedNodes.length) {
-                mutation.addedNodes.forEach(function (node) {
-                    if (node.nodeType === 1) {
-                        // Якщо додався контейнер або самі кнопки
-                        if (node.matches && (node.matches('.full-start-new__buttons') || node.matches('.full-start__buttons') || node.matches('.button') || node.matches('.selector'))) {
-                            shouldUpdate = true;
-                        }
-                        if (node.querySelector && node.querySelector('.full-start-new__buttons, .full-start__buttons, .button, .selector')) {
-                            shouldUpdate = true;
-                        }
-                    }
-                });
-            }
-        });
-        
-        if (shouldUpdate) {
-            // Робимо кілька спроб, щоб гарантовано спрацювати
-            forceVisible();
-            setTimeout(forceVisible, 10);
-            setTimeout(forceVisible, 50);
-            setTimeout(forceVisible, 150);
-        }
-    });
-
-    observer.observe(document.body, {
-        childList: true,
-        subtree: true
-    });
-
-    // 4. Запускаємо при кожному відкритті картки
-    Lampa.Listener.follow('full', function (e) {
-        if (e.type === 'complite') {
-            setTimeout(forceVisible, 50);
-            setTimeout(forceVisible, 200);
-        }
-    });
-
-    console.log('Buttons Fix: Instant visibility active');
 })();
