@@ -46,13 +46,13 @@
             z-index: 2;
         }
 
-        /* Оновлений стиль для плашки. ЗМІНІТЬ 0.6 на бажане значення прозорості */
+        /* Оновлений стиль для плашки. Прозорість 0.3 */
         .logo-badge-wrapper {
             position: absolute;
             top: 50%;
             left: 0;
             transform: translateY(-50%);
-            background-color: rgba(128, 128, 128, 0.4); /* <--- ОСЬ ТУТ ПРОЗОРІСТЬ */
+            background-color: rgba(128, 128, 128, 0.3); /* <--- ПРОЗОРІСТЬ 0.3 */
             padding: 10px 16px; 
             border-radius: 8px;
             display: flex;
@@ -137,7 +137,6 @@
     // ІНТЕРФЕЙС НАЛАШТУВАНЬ
     // ==========================================
     
-    // Додаємо основний пункт "Логотипи замість назв"
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { name: "logo_glav", type: "select", values: { 1: "Приховати", 0: "Відображати" }, default: "0" },
@@ -150,42 +149,14 @@
         field: { name: "Зберігати логотипи", description: "Скільки днів зберігати логотипи в кеші" }
     });
 
-    // Додаємо кнопку, яка відкриває нове меню
+    // Кнопка очищення кешу (одразу очищає)
     Lampa.SettingsApi.addParam({
         component: "interface",
         param: { type: "button" },
         field: { name: "Очистити кеш логотипів", description: "Видалити всі збережені логотипи" },
         onChange: function() {
-            Lampa.Settings.create('logo_cache_confirm');
-        }
-    });
-
-    // Створюємо компонент для підтвердження
-    Lampa.Template.add('settings_logo_cache_confirm', `<div></div>`);
-    
-    Lampa.SettingsApi.addParam({
-        component: 'logo_cache_confirm',
-        param: { type: 'title' },
-        field: { name: 'Ви впевнені?' } 
-    });
-    
-    Lampa.SettingsApi.addParam({
-        component: 'logo_cache_confirm',
-        param: { name: 'logo_clear_confirm', type: 'select', values: { 1: 'Так, видалити', 0: 'Скасувати' }, default: '0' },
-        field: { name: 'Очистити кеш логотипів', description: 'Це видалить усі збережені логотипи' },
-        onChange: function(e) {
-            if (e.value == 1) {
-                Lampa.Storage.set(CACHE_KEY, {});
-                Lampa.Noty.show('Кеш логотипів очищено');
-                
-                // Скидаємо перемикач назад, щоб можна було натиснути ще раз
-                Lampa.Storage.set('logo_clear_confirm', 0);
-                
-                // Повертаємось назад в налаштування інтерфейсу
-                Lampa.Settings.create('interface');
-            } else {
-                Lampa.Settings.create('interface');
-            }
+            Lampa.Storage.set(CACHE_KEY, {});
+            Lampa.Noty.show('Кеш логотипів очищено');
         }
     });
 
