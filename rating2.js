@@ -470,7 +470,22 @@
       return;
     }
     ad.find(".rate--mc, .rate--rt, .rate--popcorn, .rate--trakt, .rate--letterboxd, .rate--avg,.rate--awards, .rate--emmy, .rate--oscars").remove();
-  }
+  // Примусово застосовуємо стиль до рейтингу Лампи
+        var lampaRate = ad.find(".rate--lampa");
+        if (lampaRate.length) {
+        lampaRate.css({
+        'background': 'rgba(17, 17, 17, 0.9)',
+        'color': 'rgba(52, 152, 219, 0.8)',
+        'font-size': '12.37px',
+        'margin-right': '0.3em',
+        'padding': '0 0.5em',
+        'border-radius': '0.3em',
+        'display': 'flex',
+        'align-items': 'center',
+        'justify-content': 'center'
+            });
+    }
+}
   function B(ad) {
     if (!ad || !ad[0x0]) {
       return;
