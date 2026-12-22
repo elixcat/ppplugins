@@ -156,8 +156,7 @@
         if (window.Lampa && Lampa.Listener) start();
         else setTimeout(wait, 200);
     }
-
-    hideLoader();
+    
     hideBroadcast(); // Запускаємо надійне приховування
     wait();
 })();
