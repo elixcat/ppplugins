@@ -12,12 +12,6 @@
         });
     }
 
-    // Приховуємо колесо завантаження
-    function hideLoader() {
-        var style = document.createElement('style');
-        style.textContent = '.activity__loader { display: none !important; }';
-        document.head.appendChild(style);
-    }
 
     // Надійне приховування кнопки "Мовлення" (слідкуємо за її появою в DOM)
     function hideBroadcast() {
