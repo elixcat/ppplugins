@@ -26,7 +26,7 @@
     });
 
     // ==========================================
-    // 2. ОНОВЛЕННЯ МЕТАДАНИХ
+    // 2. ОНОВЛЕННЯ МЕТАДАНИХ (як у Frames)
     // ==========================================
     function getCurrentLang() {
         try {
@@ -41,6 +41,7 @@
         var name = Lampa.Lang.translate('name_plugin');
         var descr = Lampa.Lang.translate('plugin_description');
         
+        // Якщо переклад не знайдено, використовуємо fallback
         if (!name || name === 'name_plugin') {
             name = (lang === 'en') ? 'Header Settings'
                  : (lang === 'ru') ? 'Настройка шапки'
@@ -63,6 +64,7 @@
             for (var i = 0; i < plugins.length; i++) {
                 var plugin = plugins[i];
                 var url = String(plugin && plugin.url || '');
+                // Шукаємо наш плагін за компонентом
                 if (plugin.component === 'head_filter_v2' || /\/head_filter_v2(?:\.v\d+)?\.js(?:[?#].*)?$/i.test(url)) {
                     if (plugin.name !== meta.name) {
                         plugin.name = meta.name;
@@ -92,7 +94,7 @@
             name: Lampa.Lang.translate('name_plugin'),
             description: Lampa.Lang.translate('plugin_description'),
             author: '@elixcat 🌚',
-            component: 'head_filter_v2'
+            component: 'head_filter_v2',
         };
         Lampa.Manifest.plugins = manifest;
 
@@ -114,53 +116,56 @@
             'v2_show_blackfriday': {name: Lampa.Lang.translate('blackfriday'), element: '.black-friday__button'}, 
             'v2_show_newyear': {name: Lampa.Lang.translate('newyear'), element: '.new-year__button'},
             'v2_show_split': {name: Lampa.Lang.translate('split'), element: '.head__split'}, 
-            'v2_show_time': {name: Lampa.Lang.translate('time'), element: '.head__time'}
+            'v2_show_time': {name: Lampa.Lang.translate('time'), element: '.head__time'}, 
         };
 
         // ==========================================
-        // 5. ЛОГІКА ПРИХОВУВАННЯ
+        // 5. ЛОГІКА (З ВИКОРИСТАННЯМ JQUERY)
         // ==========================================
         function applyVisibility() {
             Object.keys(head).forEach(function(key) {
                 var show_element = Lampa.Storage.get(key, true); 
                 if (show_element) {
-                    $(head[key].element).css('display', '');
+                    $(head[key].element).show();
                 } else {
-                    $(head[key].element).css('display', 'none');
+                    $(head[key].element).hide();
                 }
             });
         }
 
-        // ==========================================
-        // 6. СТВОРЕННЯ КНОПКИ "ЗАКЛАДКИ"
-        // ==========================================
-        function addBookmarksButton() {
-            if ($('.open--bookmarks').length) return;
+// ==========================================
+// 6. СТВОРЕННЯ КНОПКИ "ЗАКЛАДКИ" (З ЕМОДЗІ)
+// ==========================================
+function addBookmarksButton() {
+    if ($('.open--bookmarks').length) return;
 
-            var icon_shift_y = '-1px'; 
+    // ЗМІНЮЙТЕ ЦЕ ЗНАЧЕННЯ ДЛЯ ПОЗИЦІОНУВАННЯ (наприклад, -3px, -4px, 1px)
+    var icon_shift_y = '-1px'; 
 
-            var btn = $('<div class="head__action selector open--bookmarks"><span style="display: flex; align-items: center; justify-content: center; width: 1em; height: 1em; font-size: 1.3em; line-height: 1; transform: translateY(' + icon_shift_y + ');">⭐</span></div>');
+    // Створюємо кнопку. Додаємо transform: translateY для зсуву
+    var btn = $('<div class="head__action selector open--bookmarks"><span style="display: flex; align-items: center; justify-content: center; width: 1em; height: 1em; font-size: 1.3em; line-height: 1; transform: translateY(' + icon_shift_y + ');">⭐</span></div>');
 
-            btn.on('click', function() {
-                Lampa.Activity.push({
-                    url: 'bookmarks',
-                    title: Lampa.Lang.translate('bookmarks'),
-                    component: 'bookmarks',
-                    page: 1
-                });
-            });
+    btn.on('click', function() {
+        Lampa.Activity.push({
+            url: 'bookmarks',
+            title: Lampa.Lang.translate('bookmarks'),
+            component: 'bookmarks',
+            page: 1
+        });
+    });
 
-            var $search = $('.head__action.open--search');
-            if ($search.length) {
-                $search.after(btn);
-            } else {
-                $('.head__actions').prepend(btn);
-            }
-        }
+    var $search = $('.head__action.open--search');
+    if ($search.length) {
+        $search.after(btn);
+    } else {
+        $('.head__actions').prepend(btn);
+    }
+}
 
         // ==========================================
         // 7. СЛУХАЧІ ПОДІЙ
         // ==========================================
+        
         Lampa.Storage.listener.follow('change', function(event) {
             if (event.name in head) {
                 applyVisibility();
@@ -183,7 +188,7 @@
         // ==========================================
         // 8. ІНТЕРФЕЙС НАЛАШТУВАНЬ
         // ==========================================
-        Lampa.Template.add('settings_head_filter_v2', '<div></div>');
+        Lampa.Template.add('settings_head_filter_v2',`<div></div>`);
 
         Lampa.SettingsApi.addParam({
             component: 'interface',
@@ -192,10 +197,10 @@
                 name: Lampa.Lang.translate('name_plugin'),
                 description: Lampa.Lang.translate('plugin_description')
             },
-            onChange: function() {
-                Lampa.Settings.create('head_filter_v2', {
-                    onBack: function() { Lampa.Settings.create('interface'); }
-                });
+            onChange: ()=>{
+                Lampa.Settings.create('head_filter_v2',{
+                    onBack: ()=>{ Lampa.Settings.create('interface') }
+                })
             }
         });   
 
@@ -225,10 +230,12 @@
             applyVisibility();
         }, 500);
 
+        // Оновлення метаданих
         updatePluginMeta();
         setTimeout(updatePluginMeta, 1000);
         setTimeout(updatePluginMeta, 3000);
 
+        // Слухаємо зміну мови для оновлення метаданих
         if (Lampa.Storage && Lampa.Storage.listener && Lampa.Storage.listener.follow) {
             try {
                 Lampa.Storage.listener.follow('change', function (e) {
