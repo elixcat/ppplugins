@@ -17,6 +17,7 @@
         fullscreen: { ru: 'Полноэкранный режим', en: 'Fullscreen mode', uk: 'Повноекранний режим', zh: '全屏模式' },
         reload: { ru: 'Обновление страницы', en: 'Page reload', uk: 'Оновлення сторінки', zh: '页面重新加载' },
         blackfriday: { ru: 'Черная пятница', en: 'Black Friday', uk: 'Чорна п’ятниця', zh: '黑色星期五' },
+        newyear: { ru: 'Новый год', en: 'New Year', uk: 'Новий рік', zh: '新年' },
         split: { ru: 'Разделитель', en: 'Divider', uk: 'Розділювач', zh: '分隔符' },
         time: { ru: 'Время', en: 'Time', uk: 'Годинник', zh: '时间' },
         name_menu: { ru: 'Отображать в шапке', en: 'Display in header', uk: 'Відображати у шапці', zh: '在标题中显示' },
@@ -89,7 +90,7 @@
         // ==========================================
         var manifest = {
             type: 'other',
-            version: '1.1.2',
+            version: '1.1.3',
             name: Lampa.Lang.translate('name_plugin'),
             description: Lampa.Lang.translate('plugin_description'),
             author: '@elixcat 🌚',
@@ -113,6 +114,7 @@
             'v2_show_fullscreen': {name: Lampa.Lang.translate('fullscreen'), element: '.full-screen'}, 
             'v2_show_reload': {name: Lampa.Lang.translate('reload'), element: '.m-reload-screen'},
             'v2_show_blackfriday': {name: Lampa.Lang.translate('blackfriday'), element: '.black-friday__button'}, 
+            'v2_show_newyear': {name: Lampa.Lang.translate('newyear'), element: '.head__action.new-year__button, .new-year__button'},
             'v2_show_split': {name: Lampa.Lang.translate('split'), element: '.head__split'}, 
             'v2_show_time': {name: Lampa.Lang.translate('time'), element: '.head__time'}, 
         };
@@ -214,48 +216,39 @@ function addBookmarksButton() {
                 param: { 
                     name: key, 
                     type: 'trigger', 
-                    default: true 
-                },
-                field: { name: head[key].name }        
-            });
-        });
+(function() {
+    'use strict';
 
-        // ==========================================
-        // 9. СТАРТ
-        // ==========================================
-        setTimeout(function() {
-            addBookmarksButton();
-            applyVisibility();
-        }, 500);
+    // ==========================================
+    // 1. БАГАТОМОВНІСТЬ
+    // ==========================================
+    Lampa.Lang.add({
+        search: { ru: 'Поиск', en: 'Search', uk: 'Пошук', zh: '搜索' },
+        settings: { ru: 'Настройки', en: 'Settings', uk: 'Налаштування', zh: '设置' },
+        premium: { ru: 'Премиум', en: 'Premium', uk: 'Преміум', zh: '高级' },
+        profile: { ru: 'Профиль', en: 'Profile', uk: 'Профіль', zh: '个人资料' },
+        feed: { ru: 'Новости', en: 'Feed', uk: 'Новини', zh: '动态' },
+        notice: { ru: 'Уведомления', en: 'Notifications', uk: 'Сповіщення', zh: '通知' },
+        broadcast: { ru: 'Вещание', en: 'Broadcast', uk: 'Мовлення', zh: '直播' },
+        friends: { ru: 'Друзья', en: 'Friends', uk: 'Друзі', zh: '朋友' },
+        bookmarks: { ru: 'Закладки', en: 'Bookmarks', uk: 'Закладки', zh: '书签' },
+        fullscreen: { ru: 'Полноэкранный режим', en: 'Fullscreen mode', uk: 'Повноекранний режим', zh: '全屏模式' },
+        reload: { ru: 'Обновление страницы', en: 'Page reload', uk: 'Оновлення сторінки', zh: '页面重新加载' },
+        blackfriday: { ru: 'Черная пятница', en: 'Black Friday', uk: 'Чорна п’ятниця', zh: '黑色星期五' },
+        split: { ru: 'Разделитель', en: 'Divider', uk: 'Розділювач', zh: '分隔符' },
+        time: { ru: 'Время', en: 'Time', uk: 'Годинник', zh: '时间' },
+        name_menu: { ru: 'Отображать в шапке', en: 'Display in header', uk: 'Відображати у шапці', zh: '在标题中显示' },
+        name_plugin: { ru: 'Настройка шапки', en: 'Header Settings', uk: 'Налаштування шапки', zh: '头部设置' },
+        plugin_description: { ru: 'Плагин для настройки шапки (v2)', en: 'Header settings plugin (v2)', uk: 'Плагін для налаштування шапки (v2)', zh: '头部设置插件 (v2)' }
+    });
 
-        // Оновлення метаданих
-        updatePluginMeta();
-        setTimeout(updatePluginMeta, 1000);
-        setTimeout(updatePluginMeta, 3000);
-
-        // Слухаємо зміну мови для оновлення метаданих
-        if (Lampa.Storage && Lampa.Storage.listener && Lampa.Storage.listener.follow) {
-            try {
-                Lampa.Storage.listener.follow('change', function (e) {
-                    if (e && e.name === 'language') {
-                        updatePluginMeta();
-                        setTimeout(updatePluginMeta, 500);
-                    }
-                });
-            } catch (err) {}
+    // ==========================================
+    // 2. ОНОВЛЕННЯ МЕТАДАНИХ (як у Frames)
+    // ==========================================
+    function getCurrentLang() {
+        try {
+            return Lampa.Storage.get('language', 'uk') || 'uk';
+        } catch (e) {
+            return 'uk';
         }
     }
-
-    // ==========================================
-    // 10. ІНІЦІАЛІЗАЦІЯ
-    // ==========================================
-    if (window.appready) {
-        startPlugin();
-    } else {
-        Lampa.Listener.follow('app', function(e) {
-            if (e.type == 'ready') {
-                startPlugin();
-            }
-        });
-    }
-})();
